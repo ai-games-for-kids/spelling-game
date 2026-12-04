@@ -59,6 +59,7 @@
     useBonjourUrl: false,
     connected: false,
     player: loadSavedPlayer(),
+    playerWasOnServer: false,
     autoRejoinInFlight: false,
     editingProfile: false,
     typedWord: '',
@@ -379,15 +380,22 @@
       }
     }
 
-    // Auto-rejoin if player was joined locally but missing on server (e.g. server restart)
+    // Auto-rejoin only if an active /play session was already on this server (e.g. brief restart)
     const onServer = (newState.players || []).some(p => p.id === appState.player.id);
-    if (
-      !onServer &&
+    if (onServer) {
+      appState.playerWasOnServer = true;
+    } else if (eventType === 'player_removed') {
+      appState.playerWasOnServer = false;
+      if (appState.player.joined) {
+        appState.player.joined = false;
+        savePlayer(appState.player);
+      }
+    } else if (
       appState.view === 'play' &&
+      appState.playerWasOnServer &&
       appState.player.joined &&
       appState.player.name &&
-      !appState.autoRejoinInFlight &&
-      eventType !== 'player_removed'
+      !appState.autoRejoinInFlight
     ) {
       appState.autoRejoinInFlight = true;
       fetch('/api/join', {
@@ -681,7 +689,7 @@
   function renderPlayView(s) {
     const meOnServer = (s.players || []).find(p => p.id === appState.player.id);
 
-    if (!appState.player.joined || appState.editingProfile) {
+    if (!appState.player.joined || !meOnServer || appState.editingProfile) {
       const presets = (window.SoundEngine && window.SoundEngine.BUZZER_PRESETS) || [];
       const soundList = presets.length
         ? presets.map(p => ({ id: p.id, label: `${p.emoji} ${p.label || p.name}` }))
