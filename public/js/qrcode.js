@@ -257,6 +257,7 @@
     const total = n + margin * 2;
     const darkColor = options.darkColor || '#0f172a';
     const lightColor = options.lightColor || '#ffffff';
+    const sizeAttr = options.size ? ` width="${options.size}" height="${options.size}"` : '';
 
     let pathData = '';
     for (let r = 0; r < n; r++) {
@@ -267,7 +268,7 @@
       }
     }
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" class="qr-svg" role="img" aria-label="QR Code for ${text}">
+    return `<svg xmlns="http://www.w3.org/2000/svg"${sizeAttr} viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" class="qr-svg" role="img" aria-label="QR Code for ${text}">
       <rect width="${total}" height="${total}" fill="${lightColor}"/>
       <path d="${pathData}" fill="${darkColor}"/>
     </svg>`;

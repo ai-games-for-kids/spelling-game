@@ -104,8 +104,12 @@
   }
 
   function renderQrSvg(url, size = 168) {
-    if (window.QRCodeGen && typeof window.QRCodeGen.toSvgString === 'function') {
-      return window.QRCodeGen.toSvgString(url, { size, margin: 2 });
+    if (window.QRCodeSVG && typeof window.QRCodeSVG.renderSVG === 'function') {
+      try {
+        return window.QRCodeSVG.renderSVG(url, { size, margin: 2 });
+      } catch (err) {
+        console.warn('QR render failed:', err);
+      }
     }
     return `<div style="padding:16px;color:#000;font-weight:700;">${escapeHtml(url)}</div>`;
   }
@@ -680,7 +684,7 @@
     if (!appState.player.joined || appState.editingProfile) {
       const presets = (window.SoundEngine && window.SoundEngine.BUZZER_PRESETS) || [];
       const soundList = presets.length
-        ? presets.map(p => ({ id: p.id, label: `${p.emoji} ${p.name}` }))
+        ? presets.map(p => ({ id: p.id, label: `${p.emoji} ${p.label || p.name}` }))
         : [
             { id: 'quack', label: '🦆 Quack' },
             { id: 'whoopee', label: '💨 Whoopee' },
