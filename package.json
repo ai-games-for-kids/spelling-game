@@ -1,0 +1,9 @@
+{
+  "name": "spelling-bee-buzzer",
+  "version": "1.0.0",
+  "description": "Spelling Bee Buzzer! (K-5 Local Wi-Fi Edition) — Shared Picture + Phone Buzzer & Spelling Keyboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
